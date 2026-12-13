@@ -93,6 +93,15 @@ git clone https://github.com/RheinSyntax/account-inventory.git
 cp -r account-inventory/skills/* ~/.claude/skills/
 ```
 
+**Claude Code in the cloud** (web and mobile app, no computer needed)
+
+Cloud sessions start in a fresh container, so a file in the home folder would be gone after each session. Keep the inventory in a private repository instead:
+
+1. Create an empty **private** repository, for example `you/account-inventory-data`.
+2. In the cloud environment's settings, set the variable `ACCOUNT_INVENTORY_REPO=you/account-inventory-data` and paste [`cloud/setup.sh`](cloud/setup.sh) as the setup script (with your fork's URL in it).
+
+Every session in that environment then has the three skills and the standing instruction from [`cloud/CLAUDE.md`](cloud/CLAUDE.md), whatever repository it works on. The skill attaches the data repository when it needs it, pulls before reading, pushes each change as one commit, and sends you the diagram in the app when you ask to see it.
+
 **Recommended:** add one line to `~/.claude/CLAUDE.md` so the skill is never skipped, and allow edits to the file so Claude Code stops asking for permission each time:
 
 ```markdown
@@ -142,7 +151,7 @@ Run `python3 ~/.claude/skills/account-inventory/scripts/build_viewer.py`, or ask
 <details>
 <summary>Configuration and format</summary>
 
-To change where the file lives, set `ACCOUNT_INVENTORY_PATH` (for example under `"env"` in `~/.claude/settings.json`) and adjust the permission rule to match. The file is plain Markdown. Its section headings, column names and status words are fixed so the viewer can read the file, and descriptions can be in any language. The full format is in [`SKILL.md`](skills/account-inventory/SKILL.md).
+To keep the file in a private git repository, set `ACCOUNT_INVENTORY_REPO` to `OWNER/NAME` (optionally `ACCOUNT_INVENTORY_BRANCH`); `scripts/inventory_sync.py` pulls and pushes it. To change where the file lives, set `ACCOUNT_INVENTORY_PATH` (for example under `"env"` in `~/.claude/settings.json`) and adjust the permission rule to match. The file is plain Markdown. Its section headings, column names and status words are fixed so the viewer can read the file, and descriptions can be in any language. The full format is in [`SKILL.md`](skills/account-inventory/SKILL.md).
 
 </details>
 
@@ -153,6 +162,7 @@ To change where the file lives, set `ACCOUNT_INVENTORY_PATH` (for example under 
 skills/account-inventory/   the skill, viewer, template, example, cost script
 skills/scan-repos/          /scan-repos and the repository scanner
 skills/teardown/            /teardown removal guides
+cloud/                      setup script and standing instruction for cloud sessions
 .claude-plugin/             plugin and marketplace manifests
 ```
 

@@ -28,7 +28,9 @@ RATE_LINE = re.compile(r"^>\s*Exchange rate:.*$", re.M)
 
 
 def default_path():
-    return os.environ.get("ACCOUNT_INVENTORY_PATH") or os.path.expanduser("~/ACCOUNTS.md")
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    from inventory_sync import inventory_path  # handles ACCOUNT_INVENTORY_REPO too
+    return str(inventory_path())
 
 
 def parse_number(text):

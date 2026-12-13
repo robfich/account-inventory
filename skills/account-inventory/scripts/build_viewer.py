@@ -4,7 +4,8 @@
 Usage:
     python3 build_viewer.py [INVENTORY] [--out FILE] [--no-open]
 
-INVENTORY defaults to $ACCOUNT_INVENTORY_PATH, then ~/ACCOUNTS.md.
+INVENTORY defaults to $ACCOUNT_INVENTORY_PATH, then the clone of
+$ACCOUNT_INVENTORY_REPO, then ~/ACCOUNTS.md.
 The output defaults to the inventory path with an .html extension.
 
 Only the Python standard library is used. Nothing is sent over the network:
@@ -24,8 +25,8 @@ TEMPLATE = Path(__file__).resolve().parent.parent / "assets" / "viewer.html"
 
 
 def default_inventory():
-    configured = os.environ.get("ACCOUNT_INVENTORY_PATH")
-    return Path(configured).expanduser() if configured else Path.home() / "ACCOUNTS.md"
+    from inventory_sync import inventory_path  # handles ACCOUNT_INVENTORY_REPO too
+    return inventory_path()
 
 
 def display_path(path):

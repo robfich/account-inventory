@@ -47,6 +47,8 @@ Then run the cost update from the account-inventory skill, which fetches the exc
 python3 ../account-inventory/scripts/update_costs.py
 ```
 
+When `ACCOUNT_INVENTORY_REPO` is set, run `python3 ../account-inventory/scripts/inventory_sync.py pull` before writing and `python3 ../account-inventory/scripts/inventory_sync.py push "Inventory: scanned …"` afterwards (see "Where the inventory lives" in the account-inventory skill).
+
 ## 3. Report
 
 End with a short summary instead of questions, in the user's language and with its own letters (ä, ö, ü, ß, not ae, oe, ue, ss), for example:

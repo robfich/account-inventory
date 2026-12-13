@@ -14,7 +14,7 @@ Removing something is mostly about the parts people forget: the GitHub App that 
 
 ## 1. Read the inventory
 
-Use the same file as the account-inventory skill: `ACCOUNT_INVENTORY_PATH` if set, otherwise `~/ACCOUNTS.md`. If it does not exist, say so, offer to scan the project first (account-inventory skill, "Scan a project"), and stop.
+Use the same file as the account-inventory skill (see its "Where the inventory lives"): when `ACCOUNT_INVENTORY_REPO` is set, run `python3 ../account-inventory/scripts/inventory_sync.py pull` first and use the path it prints; otherwise `ACCOUNT_INVENTORY_PATH` if set, else `~/ACCOUNTS.md`. If it does not exist, say so, offer to scan the project first (account-inventory skill, "Scan a project"), and stop.
 
 Find the entry the user means by name or ID: a project (`P-`), an account (`A-`), a server (`S-`), an app on a server (by its name or URL), a key (`K-`) or a connection (`C-`). If several match, ask which one. Only entries that are not `removed` count.
 
@@ -88,6 +88,7 @@ When the user says they are done (with all or some steps), update the inventory 
 - when a whole project goes away, set its `open` backlog topics to `dropped (YYYY-MM-DD)`
 - add an open item for every step that was skipped or postponed
 - recompute `Recurring cost (known)` and set `Last updated`
+- when `ACCOUNT_INVENTORY_REPO` is set, push the change: `python3 ../account-inventory/scripts/inventory_sync.py push "Inventory: …"`
 
 End with one line, for example `Inventory: marked P-02 acme-blog, A-09 ElevenLabs and K-01 as removed; narrowed C-01 to acme-shop.`
 

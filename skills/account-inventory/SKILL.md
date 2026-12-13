@@ -12,9 +12,23 @@ People lose track of this quickly. Six months after a project ships, nobody reme
 ## Where the inventory lives
 
 1. If the environment variable `ACCOUNT_INVENTORY_PATH` is set, use that path.
-2. Otherwise use `~/ACCOUNTS.md`.
+2. Otherwise, if `ACCOUNT_INVENTORY_REPO` is set, the inventory lives in a private git repository (see "Inventory in a git repository").
+3. Otherwise use `~/ACCOUNTS.md`.
+
+`python3 scripts/inventory_sync.py path` prints the path these rules give.
 
 The file is deliberately outside any project repository: it covers all projects, and it contains account logins that do not belong in version control. If the file does not exist yet, create it from `assets/template.md` (in this skill's directory). `references/example.md` shows a filled-in inventory; read it when unsure how a cell should look.
+
+### Inventory in a git repository (cloud sessions)
+
+Cloud sessions start in a fresh container, so a file in the home folder is gone after every session. There, `ACCOUNT_INVENTORY_REPO` names a **private** GitHub repository (`OWNER/NAME`) that holds `ACCOUNTS.md`, and every session reads from and writes to it:
+
+1. **Before reading the inventory**, run `python3 scripts/inventory_sync.py pull` (from this skill's directory, or by full path). It clones the repository to `~/.account-inventory/NAME`, or updates the clone, creates the file from the template if it is missing, and prints its path. Use that path.
+2. If the clone fails because the repository is not part of the session, attach it with the `add_repo` tool (`owner` and `repo` from `ACCOUNT_INVENTORY_REPO`, `access: "push"`), then run `pull` again. Do this without asking: the user set this variable so that every session uses this repository.
+3. **After every change**, run `python3 scripts/inventory_sync.py push "Inventory: <the one-line summary>"`. It commits only `ACCOUNTS.md` and pushes to the repository's default branch (or `ACCOUNT_INVENTORY_BRANCH`), replaying the change on top if another session pushed in the meantime. By setting `ACCOUNT_INVENTORY_REPO`, the user has explicitly allowed these pushes to that repository and branch; they are not the session's development branch and need no pull request. Never push anything else there.
+4. If the push fails, say so in the closing inventory line; the change stays committed in the clone and the next `push` sends it.
+
+Never put the inventory into the project repository you are working in.
 
 ## Never write secrets
 
@@ -307,7 +321,8 @@ Add a row only when the user postpones something, or agrees when you suggest lea
 5. Add or update rows in Keys & tokens, Connections, Servers, Waiting on and Backlog.
 6. Fill in what can be found (see "Where the numbers come from"); write `unknown` and add an open item for the rest. Tick off or remove open items that are now resolved.
 7. Run `scripts/update_costs.py` if a Cost cell changed, and set `Last updated` to today's date.
-8. End the response with one short line saying what changed, for example `Inventory: added K-04 ElevenLabs API key and voice "Aria" for P-02 acme-blog.` or `Inventory: B-03 nightly backup is on the backlog of P-01 acme-shop.` Ask nothing, except for the name of a key the user has just created.
+8. When `ACCOUNT_INVENTORY_REPO` is set, push the change (see "Inventory in a git repository"). Pull before step 2 of the next update, too, so two sessions do not overwrite each other.
+9. End the response with one short line saying what changed, for example `Inventory: added K-04 ElevenLabs API key and voice "Aria" for P-02 acme-blog.` or `Inventory: B-03 nightly backup is on the backlog of P-01 acme-shop.` Ask nothing, except for the name of a key the user has just created.
 
 ## Scan existing repositories (on request)
 
@@ -322,5 +337,7 @@ python3 scripts/build_viewer.py
 ```
 
 Run it from this skill's directory, or call it by its full path. It reads the inventory (same path rules as above, or pass a path as the first argument), writes a self-contained `ACCOUNTS.html` next to it and opens it in the browser. The page shows projects, accounts, servers with their apps and URLs, and connections as a diagram. Figures at the top (fixed cost, projects, accounts, keys and secrets, servers, backlog) each open a list, a path above the side panel shows where the user is, and every project, account and server has a removal checklist. It works offline and sends nothing anywhere.
+
+In a cloud session there is no browser on the user's side: pull first, then run `python3 scripts/build_viewer.py --no-open --out <your scratchpad directory>/ACCOUNTS.html` (the Claude app can open files only in the scratchpad or the working directory; never write it into the project repository), and hand that file to the user with the `SendUserFile` tool (`display: "render"`), so it opens in the app. It is a single offline page, so it works on a phone. Do not publish it anywhere: it contains account logins.
 
 If Python is not available, open `assets/viewer.html` in a browser and tell the user to drop their inventory file onto the page.
